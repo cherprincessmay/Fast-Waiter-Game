@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clipart Ordering Kiosk</title>
+    <style>
+        :root {
+            --bg-color: #eef2f3;
+            --kiosk-bg: #ffffff;
+            --accent-a: #ff7675;
+            --accent-b: #74b9ff;
+            --text-dark: #2d3436;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            color: var(--text-dark);
+        }
+
+        /* Kiosk Container */
+        .kiosk {
+            background-color: var(--kiosk-bg);
+            width: 48%;
+            max-width: 600px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            border-top: 8px solid;
+        }
+
+        #kiosk-a { border-top-color: var(--accent-a); }
+        #kiosk-b { border-top-color: var(--accent-b); }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            margin: 0 0 10px 0;
+            font-size: 1.8rem;
+        }
+
+        .stopwatch {
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: monospace;
+            background: #f1f2f6;
+            padding: 8px 15px;
+            border-radius: 8px;
+            display: inline-block;
+            color: #e17055;
+        }
+
+        /* Menu Grid */
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            flex-grow: 1;
+        }
+
+        .menu-item {
+            background: #fdfdfd;
+            border: 2px solid #ecf0f1;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.2s;
+            user-select: none;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-3px);
+            border-color: #b2bec3;
+        }
+
+        .menu-item:active {
+            transform: scale(0.97);
+        }
+
+        .menu-item img {
+            width: 100%;
+            height: 120px;
+            /* Changed to contain so clipart doesn't get cropped */
+            object-fit: contain; 
+            border-radius: 8px;
+            margin-bottom: 10px;
+            pointer-events: none;
+            background: #fff;
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        .item-qty {
+            font-size: 0.9rem;
+            color: #636e72;
+            background: #dfe6e9;
+            border-radius: 12px;
+            padding: 3px 10px;
+            display: inline-block;
+        }
+
+        /* Footer Controls */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 15px;
+            border-top: 2px dashed #b2bec3;
+        }
+
+        .btn-order {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        #kiosk-a .btn-order { background-color: var(--accent-a); }
+        #kiosk-b .btn-order { background-color: var(--accent-b); }
+
+        .btn-order:hover { opacity: 0.8; }
+        .btn-order:disabled {
+            background-color: #b2bec3 !important;
+            cursor: not-allowed;
+        }
+
+        .total-qty {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .final-message {
+            text-align: center;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #00b894;
+            font-size: 1.1rem;
+            min-height: 25px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            body { flex-direction: column; align-items: center; }
+            .kiosk { width: 95%; max-width: none; }
+        }
+        @media (max-width: 500px) {
+            .menu { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Group A Kiosk -->
+    <div class="kiosk" id="kiosk-a">
+        <div class="header">
+            <h2>Group A</h2>
+            <div class="stopwatch" id="timer-a">00:00.0</div>
+        </div>
+        <div class="menu" id="menu-a">
+            <!-- Items injected by JS -->
+        </div>
+        <div class="footer">
+            <button class="btn-order" id="btn-order-a" onclick="submitOrder('a')">Place Order</button>
+            <div class="total-qty">Total Items: <span id="total-a">0</span></div>
+        </div>
+        <div class="final-message" id="msg-a"></div>
+    </div>
+
+    <!-- Group B Kiosk -->
+    <div class="kiosk" id="kiosk-b">
+        <div class="header">
+            <h2>Group B</h2>
+            <div class="stopwatch" id="timer-b">00:00.0</div>
+        </div>
+        <div class="menu" id="menu-b">
+            <!-- Items injected by JS -->
+        </div>
+        <div class="footer">
+            <button class="btn-order" id="btn-order-b" onclick="submitOrder('b')">Place Order</button>
+            <div class="total-qty">Total Items: <span id="total-b">0</span></div>
+        </div>
+        <div class="final-message" id="msg-b"></div>
+    </div>
+
+    <script>
+        // Menu data with simple flat vector clipart prompts
+        const menuItems = [
+            { id: 'burger', name: 'Hamburger', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20hamburger%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'hotdog', name: 'Hot Dog', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20hot%20dog%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'juice', name: 'Juice', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20glass%20of%20orange%20juice%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'milk', name: 'Milk', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20glass%20of%20milk%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'water', name: 'Water', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20glass%20of%20water%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'icecream', name: 'Ice Cream', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20ice%20cream%20cone%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'pie', name: 'Apple Pie', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20slice%20of%20apple%20pie%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'salad', name: 'Salad', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20bowl%20of%20salad%20white%20background?width=300&height=250&nologo=true' },
+            { id: 'nuggets', name: 'Chicken Nuggets', img: 'https://image.pollinations.ai/prompt/simple%20flat%20vector%20clipart%20chicken%20nuggets%20white%20background?width=300&height=250&nologo=true' }
+        ];
+
+        // State management for both groups
+        const state = {
+            a: { active: true, startTime: null, interval: null, items: {}, total: 0 },
+            b: { active: true, startTime: null, interval: null, items: {}, total: 0 }
+        };
+
+        // Initialize Kiosks
+        function initKiosk(groupId) {
+            const menuContainer = document.getElementById(`menu-${groupId}`);
+            
+            menuItems.forEach(item => {
+                state[groupId].items[item.id] = 0; // Initialize quantities to 0
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'menu-item';
+                itemDiv.onclick = () => addItem(groupId, item.id);
+                
+                itemDiv.innerHTML = `
+                    <img src="${item.img}" alt="${item.name}">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-qty" id="qty-${groupId}-${item.id}">Qty: 0</div>
+                `;
+                
+                menuContainer.appendChild(itemDiv);
+            });
+        }
+
+        // Add item to order
+        function addItem(groupId, itemId) {
+            const groupState = state[groupId];
+            
+            // Prevent ordering if already placed
+            if (!groupState.active) return;
+
+            // Start stopwatch on first click
+            if (!groupState.startTime) {
+                groupState.startTime = Date.now();
+                groupState.interval = setInterval(() => updateTimer(groupId), 100);
+            }
+
+            // Update state
+            groupState.items[itemId]++;
+            groupState.total++;
+
+            // Update UI
+            document.getElementById(`qty-${groupId}-${itemId}`).innerText = `Qty: ${groupState.items[itemId]}`;
+            document.getElementById(`total-${groupId}`).innerText = groupState.total;
+        }
+
+        // Timer formatting
+        function updateTimer(groupId) {
+            const elapsed = Date.now() - state[groupId].startTime;
+            const minutes = Math.floor(elapsed / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            const deciseconds = Math.floor((elapsed % 1000) / 100);
+            
+            const formattedTime = 
+                String(minutes).padStart(2, '0') + ':' + 
+                String(seconds).padStart(2, '0') + '.' + 
+                deciseconds;
+                
+            document.getElementById(`timer-${groupId}`).innerText = formattedTime;
+        }
+
+        // Submit Order functionality
+        function submitOrder(groupId) {
+            const groupState = state[groupId];
+
+            // Validation
+            if (groupState.total === 0) {
+                alert("Please select at least one item before placing your order.");
+                return;
+            }
+            if (!groupState.active) return;
+
+            // Stop timer and lock kiosk
+            clearInterval(groupState.interval);
+            groupState.active = false;
+            document.getElementById(`btn-order-${groupId}`).disabled = true;
+
+            // Get final time and display message
+            const finalTime = document.getElementById(`timer-${groupId}`).innerText;
+            document.getElementById(`msg-${groupId}`).innerText = `🎉 Order Placed! Time taken: ${finalTime}`;
+        }
+
+        // Boot up
+        initKiosk('a');
+        initKiosk('b');
+    </script>
+</body>
+</html>
